@@ -295,33 +295,300 @@ function LockOverlay({planId, required, setPage}) {
 }
 
 // ═══════════════════════════════════════════
-//  1. ONBOARDING
+//  PERSONALITY QUIZ DATA
+// ═══════════════════════════════════════════
+const QUIZ = [
+  {
+    id:"q1", text:"عندما يكون يومك مزدحماً جداً، ما أول شيء تفعلينه؟",
+    opts:[
+      {text:"أكتب قائمة بالمهام وأرتّبها حسب الأولوية",       scores:{practical:3,balanced:1}},
+      {text:"أتصل بشخص قريب مني وأحكيله عن ضغطي",            scores:{emotional:3,balanced:1}},
+      {text:"أجلس وأفكر في أفضل خطة عملية وعاطفية معاً",      scores:{balanced:3,practical:1}},
+      {text:"أبحث عن طريقة مبتكرة غير تقليدية لحل المشكلة",   scores:{creative:3,balanced:1}},
+    ]
+  },
+  {
+    id:"q2", text:"كيف تصفين طريقة اتخاذك للقرارات؟",
+    opts:[
+      {text:"بالمنطق والأرقام والحقائق دائماً",                scores:{practical:3,balanced:1}},
+      {text:"بالحدس والمشاعر والتأثير على من أحبهم",           scores:{emotional:3,creative:1}},
+      {text:"أوازن بين العقل والقلب حسب الموقف",              scores:{balanced:3,practical:1}},
+      {text:"أجرّب أفكاراً جديدة وغير متوقعة",                scores:{creative:3,emotional:1}},
+    ]
+  },
+  {
+    id:"q3", text:"ما الذي يجعلك تشعرين بالإنجاز في نهاية اليوم؟",
+    opts:[
+      {text:"إنهاء كل المهام الموجودة في قائمتي",              scores:{practical:3,balanced:1}},
+      {text:"قضاء وقت ممتع مع عائلتي أو صديقاتي",             scores:{emotional:3,balanced:1}},
+      {text:"التوازن بين العمل والبيت والوقت لنفسي",           scores:{balanced:3,practical:1}},
+      {text:"تجربة شيء جديد أو إبداعي لم أفعله من قبل",       scores:{creative:3,emotional:1}},
+    ]
+  },
+  {
+    id:"q4", text:"عندما تواجهك مشكلة في المنزل أو العمل، كيف تتعاملين معها؟",
+    opts:[
+      {text:"أحللها خطوة بخطوة وأجد حلاً عملياً سريعاً",      scores:{practical:3,balanced:1}},
+      {text:"أتحدث عنها مع شخص أثق به وأطلب الدعم",           scores:{emotional:3,balanced:1}},
+      {text:"أنظر للصورة الكاملة وأوازن بين الحلول",           scores:{balanced:3,creative:1}},
+      {text:"أفكر خارج الصندوق وأجد حلاً غير تقليدي",         scores:{creative:3,practical:1}},
+    ]
+  },
+  {
+    id:"q5", text:"ما أسلوب التواصل الذي تفضلينه مع المساعد الذكي؟",
+    opts:[
+      {text:"ردود مختصرة ونقاط واضحة بدون مقدمات",            scores:{practical:3,balanced:1}},
+      {text:"أسلوب دافئ وودود يشعرني بالاهتمام",              scores:{emotional:3,balanced:1}},
+      {text:"توازن بين الجانب العملي والإنساني",               scores:{balanced:3,practical:1}},
+      {text:"أفكار إبداعية وخيارات متنوعة وغير متوقعة",       scores:{creative:3,emotional:1}},
+    ]
+  },
+  {
+    id:"q6", text:"كيف تخططين لأسبوعك عادةً؟",
+    opts:[
+      {text:"جدول دقيق بالمواعيد والمهام والأولويات",          scores:{practical:3,balanced:1}},
+      {text:"أتدفق مع الأحداث وأعطي الأولوية للعلاقات",       scores:{emotional:3,creative:1}},
+      {text:"خطة مرنة تجمع بين الالتزامات والوقت الحر",       scores:{balanced:3,practical:1}},
+      {text:"أحب المفاجآت وأتكيّف مع كل يوم بشكل مختلف",     scores:{creative:3,emotional:1}},
+    ]
+  },
+  {
+    id:"q7", text:"ما أهم شيء تبحثين عنه في تطبيق مساعد شخصي؟",
+    opts:[
+      {text:"الكفاءة والسرعة وإنجاز المهام",                   scores:{practical:3,balanced:1}},
+      {text:"الدعم العاطفي والتفاهم والاهتمام",                scores:{emotional:3,balanced:1}},
+      {text:"التوازن الشامل بين كل جوانب الحياة",             scores:{balanced:3,practical:1}},
+      {text:"الأفكار الجديدة والإلهام والإبداع",               scores:{creative:3,emotional:1}},
+    ]
+  },
+];
+
+const PERS_INFO = {
+  practical: {
+    e:"📋", n:"العملية المنظّمة",
+    desc:"أنتِ شخصية منطقية تحب التنظيم والوضوح. المساعد سيقدم لكِ خطوات مباشرة وقوائم منظمة.",
+    color:"#5B7FD4", bg:"#EEF4FF"
+  },
+  emotional: {
+    e:"💛", n:"العاطفية الاجتماعية",
+    desc:"أنتِ شخصية دافئة تقدّر العلاقات والدعم. المساعد سيتحدث معكِ بأسلوب ودود ومحفّز.",
+    color:"#E07070", bg:"#FFF0EE"
+  },
+  balanced: {
+    e:"⚖️", n:"المتوازنة الشاملة",
+    desc:"أنتِ شخصية متكاملة تجمع العقل والقلب. المساعد سيوازن بين العملي والإنساني.",
+    color:"#4CAF7D", bg:"#EEFAF4"
+  },
+  creative: {
+    e:"✨", n:"المبدعة المتجددة",
+    desc:"أنتِ شخصية مبتكرة تحب التجديد. المساعد سيقدم لكِ أفكاراً ملهمة وخيارات متنوعة.",
+    color:"#9B7EC8", bg:"#F5F0FF"
+  },
+};
+
+function calcPersonality(answers) {
+  const scores = {practical:0, emotional:0, balanced:0, creative:0};
+  answers.forEach(a => {
+    Object.entries(a.scores).forEach(([k,v]) => { scores[k] = (scores[k]||0) + v; });
+  });
+  return Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+}
+
+// ═══════════════════════════════════════════
+//  1. ONBOARDING — with personality quiz
 // ═══════════════════════════════════════════
 function Onboarding({onDone}) {
-  const [step,setStep]=useState(0);
-  const [name,setName]=useState("");
-  const [pers,setPers]=useState("");
-  const PS=[{id:"practical",e:"📋",n:"عملية",d:"أحب التنظيم"},{id:"emotional",e:"💛",n:"عاطفية",d:"أقدّر الدعم"},{id:"balanced",e:"⚖️",n:"متوازنة",d:"بين العملي والإنساني"},{id:"creative",e:"✨",n:"مبدعة",d:"أحب الأفكار الجديدة"}];
+  // steps: 0=welcome, 1..7=quiz questions, 8=result
+  const [step,setStep]   = useState(0);
+  const [name,setName]   = useState("");
+  const [answers,setAnswers] = useState([]);
+  const [selOpt,setSelOpt]   = useState(null);
+  const [result,setResult]   = useState(null);
+
   const wS={background:"rgba(255,255,255,.2)",border:"2px solid rgba(255,255,255,.3)",color:"white",fontFamily:"Tajawal,sans-serif"};
+
+  const qIndex  = step - 1;           // 0-based question index
+  const isQuiz  = step >= 1 && step <= QUIZ.length;
+  const curQ    = isQuiz ? QUIZ[qIndex] : null;
+  const progress= isQuiz ? Math.round((step / QUIZ.length) * 100) : 0;
+
+  const nextQ = () => {
+    if(!selOpt) return;
+    const newAnswers = [...answers, selOpt];
+    setAnswers(newAnswers);
+    setSelOpt(null);
+    if(step === QUIZ.length) {
+      // Calculate result
+      const pers = calcPersonality(newAnswers);
+      setResult(pers);
+      setStep(QUIZ.length + 1);
+    } else {
+      setStep(s => s + 1);
+    }
+  };
+
+  const prevQ = () => {
+    if(step <= 1) return;
+    setAnswers(a => a.slice(0,-1));
+    setSelOpt(null);
+    setStep(s => s - 1);
+  };
+
   return (
-    <div className="ob">
+    <div className="ob" style={{justifyContent:"flex-start",paddingTop:60,overflowY:"auto",minHeight:"100vh"}}>
       <style>{S}</style>
-      {step===0&&<>
+
+      {/* ── STEP 0: Welcome + Name ── */}
+      {step===0 && <>
         <div style={{fontSize:60,marginBottom:14,filter:"drop-shadow(0 4px 8px rgba(0,0,0,.2))"}}>🌟</div>
         <h1 className="ob-t">مديرة الأعمال الذكية</h1>
-        <p style={{fontSize:14,color:"rgba(255,255,255,.85)",marginBottom:44,lineHeight:1.6}}>مساعدتك الشخصية الذكية<br/>لحياة أكثر تنظيماً وسعادة ✨</p>
-        <div style={{width:"100%",marginBottom:14}}>
-          <label className="ilbl" style={{color:"rgba(255,255,255,.9)"}}>اسمك الكريم</label>
-          <input className="inp" placeholder="أدخلي اسمك…" value={name} onChange={e=>setName(e.target.value)} style={wS} onKeyDown={e=>e.key==="Enter"&&name.trim()&&setStep(1)}/>
+        <p style={{fontSize:14,color:"rgba(255,255,255,.85)",marginBottom:36,lineHeight:1.7}}>
+          مساعدتك الشخصية الذكية<br/>
+          لحياة أكثر تنظيماً وسعادة ✨
+        </p>
+        <div style={{width:"100%",marginBottom:20}}>
+          <label className="ilbl" style={{color:"rgba(255,255,255,.9)",fontSize:13}}>اسمك الكريم</label>
+          <input className="inp" placeholder="أدخلي اسمك…" value={name}
+            onChange={e=>setName(e.target.value)} style={wS}
+            onKeyDown={e=>e.key==="Enter"&&name.trim()&&setStep(1)}/>
         </div>
-        <button className="btn" style={{background:"rgba(255,255,255,.25)",border:"2px solid rgba(255,255,255,.5)",borderRadius:15}} onClick={()=>name.trim()&&setStep(1)}>التالي ←</button>
+        <div style={{width:"100%",padding:"12px 14px",background:"rgba(255,255,255,.15)",borderRadius:14,marginBottom:24,fontSize:12,color:"rgba(255,255,255,.9)",lineHeight:1.7,textAlign:"right"}}>
+          <div style={{fontWeight:700,marginBottom:4}}>📋 استبيان تحديد الشخصية</div>
+          سنطرح عليكِ <strong>7 أسئلة قصيرة</strong> لتحديد شخصيتك وتخصيص تجربة المساعد بشكل دقيق.
+          يُملأ مرة واحدة فقط عند التسجيل.
+        </div>
+        <button className="btn"
+          style={{background:"rgba(255,255,255,.25)",border:"2px solid rgba(255,255,255,.5)",borderRadius:15,fontSize:15}}
+          onClick={()=>name.trim()&&setStep(1)}>
+          ابدئي الاستبيان ←
+        </button>
       </>}
-      {step===1&&<>
-        <h2 style={{color:"white",fontSize:21,fontWeight:700,marginBottom:7}}>مرحباً {name}! 👋</h2>
-        <p style={{color:"rgba(255,255,255,.85)",fontSize:13,marginBottom:26}}>ما أسلوبك في الحياة؟</p>
-        <div className="pg">{PS.map(p=><div key={p.id} className={`pc2 ${pers===p.id?"sel":""}`} onClick={()=>setPers(p.id)}><div className="pe">{p.e}</div><div className="pn">{p.n}</div><div className="pd">{p.d}</div></div>)}</div>
-        <button className="btn" style={{background:pers?"rgba(255,255,255,.3)":"rgba(255,255,255,.1)",border:"2px solid rgba(255,255,255,.4)",borderRadius:15,opacity:pers?1:.5}} onClick={()=>pers&&onDone({name,pers})}>ابدئي الآن 🚀</button>
+
+      {/* ── STEPS 1-7: Quiz questions ── */}
+      {isQuiz && curQ && <>
+        {/* Progress bar */}
+        <div style={{width:"100%",marginBottom:20}}>
+          <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"rgba(255,255,255,.8)",marginBottom:6}}>
+            <span>السؤال {step} من {QUIZ.length}</span>
+            <span>{progress}%</span>
+          </div>
+          <div style={{background:"rgba(255,255,255,.2)",borderRadius:8,height:6,overflow:"hidden"}}>
+            <div style={{width:`${progress}%`,height:"100%",background:"white",borderRadius:8,transition:"width .4s ease"}}/>
+          </div>
+        </div>
+
+        {/* Question */}
+        <div style={{width:"100%",background:"rgba(255,255,255,.15)",borderRadius:18,padding:"20px 16px",marginBottom:16,textAlign:"right"}}>
+          <div style={{fontSize:11,color:"rgba(255,255,255,.7)",marginBottom:8,fontWeight:600}}>
+            السؤال {step}
+          </div>
+          <div style={{fontSize:15,fontWeight:700,color:"white",lineHeight:1.6}}>
+            {curQ.text}
+          </div>
+        </div>
+
+        {/* Options */}
+        <div style={{width:"100%",display:"flex",flexDirection:"column",gap:10,marginBottom:20}}>
+          {curQ.opts.map((opt,i)=>{
+            const isSel = selOpt === opt;
+            return (
+              <div key={i} onClick={()=>setSelOpt(opt)}
+                style={{
+                  background: isSel?"rgba(255,255,255,.35)":"rgba(255,255,255,.12)",
+                  border: `2px solid ${isSel?"rgba(255,255,255,.9)":"rgba(255,255,255,.25)"}`,
+                  borderRadius:14, padding:"13px 16px", cursor:"pointer",
+                  transition:"all .2s", textAlign:"right",
+                  transform: isSel?"scale(1.01)":"scale(1)",
+                  display:"flex", alignItems:"center", gap:10
+                }}>
+                <div style={{
+                  width:22,height:22,borderRadius:"50%",flexShrink:0,
+                  border:"2px solid rgba(255,255,255,.6)",
+                  background: isSel?"white":"transparent",
+                  display:"flex",alignItems:"center",justifyContent:"center",
+                  fontSize:12,color:"var(--gold-d)",fontWeight:700,transition:"all .2s"
+                }}>{isSel?"✓":""}</div>
+                <span style={{fontSize:13,color:"white",lineHeight:1.5,fontWeight:isSel?600:400}}>
+                  {opt.text}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Navigation */}
+        <div style={{display:"flex",gap:10,width:"100%"}}>
+          {step > 1 && (
+            <button onClick={prevQ}
+              style={{flex:1,padding:"12px",background:"rgba(255,255,255,.15)",border:"2px solid rgba(255,255,255,.3)",borderRadius:13,color:"white",fontFamily:"Tajawal,sans-serif",fontSize:13,cursor:"pointer"}}>
+              → السابق
+            </button>
+          )}
+          <button onClick={nextQ} disabled={!selOpt}
+            style={{flex:2,padding:"12px",background:selOpt?"rgba(255,255,255,.3)":"rgba(255,255,255,.1)",border:"2px solid rgba(255,255,255,.4)",borderRadius:13,color:"white",fontFamily:"Tajawal,sans-serif",fontSize:14,fontWeight:700,cursor:selOpt?"pointer":"not-allowed",opacity:selOpt?1:.6,transition:"all .2s"}}>
+            {step===QUIZ.length ? "عرض نتيجتي 🎯" : "التالي ←"}
+          </button>
+        </div>
       </>}
+
+      {/* ── STEP 8: Result ── */}
+      {step === QUIZ.length + 1 && result && (()=>{
+        const info = PERS_INFO[result];
+        return <>
+          <div style={{fontSize:64,marginBottom:16,filter:"drop-shadow(0 4px 12px rgba(0,0,0,.3))"}}>
+            {info.e}
+          </div>
+          <div style={{fontSize:13,color:"rgba(255,255,255,.8)",marginBottom:6}}>
+            شخصيتكِ هي
+          </div>
+          <h2 style={{fontSize:24,fontWeight:900,color:"white",marginBottom:12,fontFamily:"Amiri,serif"}}>
+            {info.n}
+          </h2>
+
+          {/* Score breakdown */}
+          <div style={{width:"100%",background:"rgba(255,255,255,.15)",borderRadius:18,padding:"18px 16px",marginBottom:20,textAlign:"right"}}>
+            <div style={{fontSize:13,color:"rgba(255,255,255,.9)",lineHeight:1.8}}>
+              {info.desc}
+            </div>
+          </div>
+
+          {/* What this means */}
+          <div style={{width:"100%",background:"rgba(255,255,255,.12)",borderRadius:16,padding:"14px 16px",marginBottom:24,textAlign:"right"}}>
+            <div style={{fontSize:11,color:"rgba(255,255,255,.7)",fontWeight:700,marginBottom:8}}>
+              🎯 كيف سيتكيّف المساعد معكِ
+            </div>
+            {result==="practical"&&<div style={{fontSize:12,color:"rgba(255,255,255,.85)",lineHeight:1.7}}>
+              ✦ ردود مباشرة ومختصرة<br/>
+              ✦ قوائم وخطوات منظمة<br/>
+              ✦ أرقام ومعلومات دقيقة بدون حشو
+            </div>}
+            {result==="emotional"&&<div style={{fontSize:12,color:"rgba(255,255,255,.85)",lineHeight:1.7}}>
+              ✦ أسلوب دافئ وودود<br/>
+              ✦ دعم نفسي واهتمام حقيقي<br/>
+              ✦ مراعاة مشاعرك في كل رد
+            </div>}
+            {result==="balanced"&&<div style={{fontSize:12,color:"rgba(255,255,255,.85)",lineHeight:1.7}}>
+              ✦ توازن بين العملي والعاطفي<br/>
+              ✦ حلول شاملة لكل جوانب الحياة<br/>
+              ✦ مرونة في الأسلوب حسب الموقف
+            </div>}
+            {result==="creative"&&<div style={{fontSize:12,color:"rgba(255,255,255,.85)",lineHeight:1.7}}>
+              ✦ أفكار إبداعية وغير متوقعة<br/>
+              ✦ خيارات متنوعة في كل موقف<br/>
+              ✦ إلهام يومي وتجديد مستمر
+            </div>}
+          </div>
+
+          <button className="btn"
+            style={{background:"rgba(255,255,255,.28)",border:"2px solid rgba(255,255,255,.5)",borderRadius:15,fontSize:15,padding:"14px"}}
+            onClick={()=>onDone({name, pers:result})}>
+            ابدئي رحلتكِ مع مديرتكِ 🚀
+          </button>
+          <div style={{fontSize:11,color:"rgba(255,255,255,.6)",marginTop:12,textAlign:"center"}}>
+            يمكن تغيير هذه الإعدادات لاحقاً من الملف الشخصي
+          </div>
+        </>;
+      })()}
     </div>
   );
 }
